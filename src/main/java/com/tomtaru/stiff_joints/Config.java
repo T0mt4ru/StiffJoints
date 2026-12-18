@@ -30,12 +30,24 @@ public class Config {
             .defineInRange("post_flare_cooldown_seconds", 300, 0, 3600);
 
     public static final ModConfigSpec.IntValue MEDICATION_WEAKNESS_DURATION_SECONDS = BUILDER
-            .comment("Base duration of the Weakness side effect after taking medication.")
+            .comment("Base duration of the Weakness side effect. Amber Tonic = 1.0x, Spore Elixir = 1.5x, potent variants adjust.")
             .defineInRange("medication_weakness_duration_seconds", 20, 0, 120);
 
     public static final ModConfigSpec.BooleanValue SUBTLE_INDICATORS = BUILDER
             .comment("Optional subtle visual/sound cues for flares (accessibility).")
             .define("subtle_indicators", true);
+
+    public static final ModConfigSpec.DoubleValue AMBER_PRESSURE_RELIEF = BUILDER
+            .comment("Flare pressure removed instantly by Amber Tonic (any variant at normal strength).")
+            .defineInRange("amber_pressure_relief", 25.0, 0.0, 100.0);
+
+    public static final ModConfigSpec.DoubleValue SPORE_PRESSURE_RELIEF = BUILDER
+            .comment("Flare pressure removed instantly by Spore Elixir (any variant at normal strength).")
+            .defineInRange("spore_pressure_relief", 45.0, 0.0, 100.0);
+
+    public static final ModConfigSpec.DoubleValue POTENT_EFFECT_MULTIPLIER = BUILDER
+            .comment("Potent (glowstone) variants multiply pressure relief and flare shortening by this.")
+            .defineInRange("potent_effect_multiplier", 1.5, 1.0, 3.0);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 }

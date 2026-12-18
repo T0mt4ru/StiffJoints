@@ -57,6 +57,7 @@ public class FlareHandler {
 
         FlareData data = player.getData(ModAttachments.FLARE_DATA);
 
+        syncDamping(player, data, now);
         buildPressure(player, data, now);
 
         if ((now + player.getId()) % ROLL_INTERVAL == 0
@@ -91,6 +92,19 @@ public class FlareHandler {
         if (data.isDamped(now)) gain *= DAMPED_GAIN_FACTOR;
 
         data.addPressure(gain * Config.PRESSURE_GAIN_MULTIPLIER.get());
+    }
+
+    /** Damping window = remaining duration of a medication effect, so the HUD icon shows it. */
+    private static void syncDamping(ServerPlayer player, FlareData data, long now) {
+        int remaining = Math.max(
+                remainingTicks(player, ModEffects.AMBER_RELIEF),
+                remainingTicks(player, ModEffects.SPORE_RELIEF));
+        data.setDampingUntil(remaining > 0 ? now + remaining : 0L);
+    }
+
+    private static int remainingTicks(ServerPlayer player, Holder<MobEffect> effect) {
+        MobEffectInstance instance = player.getEffect(effect);
+        return instance == null ? 0 : instance.getDuration();
     }
 
     /** Chance per roll: small floor, rising with the square of pressure. */

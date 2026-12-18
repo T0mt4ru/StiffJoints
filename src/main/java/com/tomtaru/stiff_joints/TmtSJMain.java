@@ -19,6 +19,8 @@ public class TmtSJMain {
     public TmtSJMain(IEventBus modEventBus, ModContainer modContainer) {
         ITEMS.register(modEventBus);
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        ModEffects.EFFECTS.register(modEventBus);
+        ModPotions.POTIONS.register(modEventBus);
 
         // SERVER config: one file per world, synced to clients, matches "enabled per world/server".
         modContainer.registerConfig(ModConfig.Type.SERVER, Config.SPEC);

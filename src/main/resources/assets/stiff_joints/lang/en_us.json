@@ -1,5 +1,29 @@
+
 {
-  "itemGroup.stiff_joints": "Example Mod Tab",
-  "block.stiff_joints.example_block": "Example Block",
-  "item.stiff_joints.example_item": "Example Item"
+  "effect.stiff_joints.amber_relief": "Amber Relief",
+  "effect.stiff_joints.spore_relief": "Spore Relief",
+  "item.minecraft.potion.effect.amber_tonic": "Amber Tonic",
+  "item.minecraft.potion.effect.long_amber_tonic": "Extended Amber Tonic",
+  "item.minecraft.potion.effect.strong_amber_tonic": "Potent Amber Tonic",
+  "item.minecraft.potion.effect.spore_elixir": "Spore Elixir",
+  "item.minecraft.potion.effect.long_spore_elixir": "Extended Spore Elixir",
+  "item.minecraft.potion.effect.strong_spore_elixir": "Potent Spore Elixir",
+  "item.minecraft.splash_potion.effect.amber_tonic": "Splash Amber Tonic",
+  "item.minecraft.splash_potion.effect.long_amber_tonic": "Splash Extended Amber Tonic",
+  "item.minecraft.splash_potion.effect.strong_amber_tonic": "Splash Potent Amber Tonic",
+  "item.minecraft.splash_potion.effect.spore_elixir": "Splash Spore Elixir",
+  "item.minecraft.splash_potion.effect.long_spore_elixir": "Splash Extended Spore Elixir",
+  "item.minecraft.splash_potion.effect.strong_spore_elixir": "Splash Potent Spore Elixir",
+  "item.minecraft.lingering_potion.effect.amber_tonic": "Lingering Amber Tonic",
+  "item.minecraft.lingering_potion.effect.long_amber_tonic": "Lingering Extended Amber Tonic",
+  "item.minecraft.lingering_potion.effect.strong_amber_tonic": "Lingering Potent Amber Tonic",
+  "item.minecraft.lingering_potion.effect.spore_elixir": "Lingering Spore Elixir",
+  "item.minecraft.lingering_potion.effect.long_spore_elixir": "Lingering Extended Spore Elixir",
+  "item.minecraft.lingering_potion.effect.strong_spore_elixir": "Lingering Potent Spore Elixir",
+  "item.minecraft.tipped_arrow.effect.amber_tonic": "Arrow of Amber Tonic",
+  "item.minecraft.tipped_arrow.effect.long_amber_tonic": "Arrow of Extended Amber Tonic",
+  "item.minecraft.tipped_arrow.effect.strong_amber_tonic": "Arrow of Potent Amber Tonic",
+  "item.minecraft.tipped_arrow.effect.spore_elixir": "Arrow of Spore Elixir",
+  "item.minecraft.tipped_arrow.effect.long_spore_elixir": "Arrow of Extended Spore Elixir",
+  "item.minecraft.tipped_arrow.effect.strong_spore_elixir": "Arrow of Potent Spore Elixir"
 }

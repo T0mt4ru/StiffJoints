@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:spore_blossom" },
+    {
+      "type": "neoforge:components",
+      "items": ["minecraft:potion"],
+      "components": { "minecraft:potion_contents": { "potion": "minecraft:water" } }
+    }
+  ],
+  "result": {
+    "id": "minecraft:potion",
+    "count": 1,
+    "components": { "minecraft:potion_contents": { "potion": "stiff_joints:spore_elixir" } }
+  }
+}

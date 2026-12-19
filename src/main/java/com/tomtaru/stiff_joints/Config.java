@@ -31,7 +31,7 @@ public class Config {
 
     public static final ModConfigSpec.IntValue MEDICATION_WEAKNESS_DURATION_SECONDS = BUILDER
             .comment("Base duration of the Weakness side effect. Amber Tonic = 1.0x, Spore Elixir = 1.5x, potent variants adjust.")
-            .defineInRange("medication_weakness_duration_seconds", 20, 0, 120);
+            .defineInRange("medication_weakness_duration_seconds", 120, 0, 240);
 
     public static final ModConfigSpec.BooleanValue SUBTLE_INDICATORS = BUILDER
             .comment("Optional subtle visual/sound cues for flares (accessibility).")

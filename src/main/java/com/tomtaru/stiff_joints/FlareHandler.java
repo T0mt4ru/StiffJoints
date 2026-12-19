@@ -15,7 +15,6 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /**
  * Server-side flare logic. Everything here is a tuning constant at the top,
  * so balancing does not require digging through the code.
- *
  * Every player is offset by their entity id, so rolls don't all land on the same tick.
  */
 @EventBusSubscriber(modid = TmtSJMain.MODID)

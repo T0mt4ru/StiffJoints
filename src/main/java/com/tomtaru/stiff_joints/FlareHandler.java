@@ -70,6 +70,7 @@ public class FlareHandler {
         }
 
         applyPhaseEffects(player, data, now);
+        FlareSync.send(player, data, now);
     }
 
     @SubscribeEvent

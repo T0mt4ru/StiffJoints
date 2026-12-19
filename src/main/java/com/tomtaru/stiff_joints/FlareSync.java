@@ -1,0 +1,21 @@
+package com.tomtaru.stiff_joints;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Server side: builds and sends the F3 snapshot. */
+public class FlareSync {
+
+    public static void send(ServerPlayer player, FlareData data, long now) {
+        if (!Config.DEBUG_SCREEN.get()) return;
+
+        FlareHandler.GainBreakdown gain = FlareHandler.gainBreakdown(player, data, now);
+        PacketDistributor.sendToPlayer(player, new FlareSyncPayload(
+                (float) data.getPressure(),
+                (float) (gain.perSecond() * 60.0),
+                (int) Math.max(0L, data.getFlareUntil() - now),
+                (int) Math.max(0L, data.getDampingUntil() - now),
+                (int) Math.max(0L, data.getCooldownUntil() - now),
+                (float) (FlareHandler.flareChance(data, now) * 100.0)));
+    }
+}

@@ -31,7 +31,7 @@ public class Config {
 
     public static final ModConfigSpec.IntValue MEDICATION_WEAKNESS_DURATION_SECONDS = BUILDER
             .comment("Base duration of the Weakness side effect. Amber Tonic = 1.0x, Spore Elixir = 1.5x, potent variants adjust.")
-            .defineInRange("medication_weakness_duration_seconds", 120, 0, 240);
+            .defineInRange("medication_weakness_duration_seconds", 20, 0, 120);
 
     public static final ModConfigSpec.BooleanValue SUBTLE_INDICATORS = BUILDER
             .comment("Optional subtle visual/sound cues for flares (accessibility).")
@@ -48,6 +48,11 @@ public class Config {
     public static final ModConfigSpec.DoubleValue POTENT_EFFECT_MULTIPLIER = BUILDER
             .comment("Potent (glowstone) variants multiply pressure relief and flare shortening by this.")
             .defineInRange("potent_effect_multiplier", 1.5, 1.0, 3.0);
+
+    public static final ModConfigSpec.DoubleValue WARM_BIOME_GAIN_FACTOR = BUILDER
+            .comment("Pressure gain multiplier in warm biomes (desert, savanna, badlands, Nether). "
+                    + "1.0 = no effect, 0.6 = 40% slower. Warm biomes never lower pressure, they only slow the gain.")
+            .defineInRange("warm_biome_gain_factor", 0.6, 0.0, 1.0);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 }

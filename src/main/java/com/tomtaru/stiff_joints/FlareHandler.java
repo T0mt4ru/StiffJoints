@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.biome.Biome;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -15,6 +16,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /**
  * Server-side flare logic. Everything here is a tuning constant at the top,
  * so balancing does not require digging through the code.
+ *
  * Every player is offset by their entity id, so rolls don't all land on the same tick.
  */
 @EventBusSubscriber(modid = TmtSJMain.MODID)
@@ -32,6 +34,7 @@ public class FlareHandler {
     private static final double SPRINT_PER_SECOND = 0.02;
     private static final double PER_BLOCK_BROKEN = 0.05;
     private static final double DAMPED_GAIN_FACTOR = 0.25;   // buildup is slowed while damped
+    private static final float WARM_BIOME_TEMPERATURE = 1.0f; // base temperature at/above which a biome is "warm"
 
     // --- Flare rolls ---
     private static final double BASE_CHANCE = 0.01;          // never zero, so it stays unpredictable
@@ -74,23 +77,47 @@ public class FlareHandler {
         if (!(event.getPlayer() instanceof ServerPlayer player)) return;
         if (!Config.ENABLED.get()) return;
         FlareData data = player.getData(ModAttachments.FLARE_DATA);
-        data.addPressure(PER_BLOCK_BROKEN * Config.PRESSURE_GAIN_MULTIPLIER.get());
+        Biome biome = player.level().getBiome(player.blockPosition()).value();
+        data.addPressure(PER_BLOCK_BROKEN * warmFactor(biome) * Config.PRESSURE_GAIN_MULTIPLIER.get());
     }
 
-    private static void buildPressure(ServerPlayer player, FlareData data, long now) {
+    /** Everything that feeds pressure gain, so /reuma status can show exactly what is happening. */
+    public record GainBreakdown(double passive, double cold, double rain, double sprint,
+                                double warmFactor, double dampedFactor, double multiplier) {
+        /** Pressure gained per second. */
+        public double perSecond() {
+            return (passive + cold + rain + sprint) * warmFactor * dampedFactor * multiplier;
+        }
+    }
+
+    public static GainBreakdown gainBreakdown(ServerPlayer player, FlareData data, long now) {
         BlockPos pos = player.blockPosition();
+        Biome biome = player.level().getBiome(pos).value();
 
         // Passive buildup grows (up to 2x) the longer ago the last dose was.
         double sinceDose = now - data.getLastDoseTime();
-        double gain = PASSIVE_PER_SECOND * (1.0 + Math.min(1.0, sinceDose / DOSE_WINDOW));
+        double passive = PASSIVE_PER_SECOND * (1.0 + Math.min(1.0, sinceDose / DOSE_WINDOW));
 
-        if (player.level().getBiome(pos).value().coldEnoughToSnow(pos)) gain += COLD_PER_SECOND;
-        if (player.level().isRainingAt(pos)) gain += RAIN_PER_SECOND;
-        if (player.isSprinting()) gain += SPRINT_PER_SECOND;
+        double cold = biome.coldEnoughToSnow(pos) ? COLD_PER_SECOND : 0.0;
+        double rain = player.level().isRainingAt(pos) ? RAIN_PER_SECOND : 0.0;
+        double sprint = player.isSprinting() ? SPRINT_PER_SECOND : 0.0;
+        double damped = data.isDamped(now) ? DAMPED_GAIN_FACTOR : 1.0;
 
-        if (data.isDamped(now)) gain *= DAMPED_GAIN_FACTOR;
+        return new GainBreakdown(passive, cold, rain, sprint, warmFactor(biome), damped,
+                Config.PRESSURE_GAIN_MULTIPLIER.get());
+    }
 
-        data.addPressure(gain * Config.PRESSURE_GAIN_MULTIPLIER.get());
+    /** Warm biomes (desert, savanna, badlands, Nether) slow the gain. They never lower pressure. */
+    public static boolean isWarmBiome(Biome biome) {
+        return biome.getBaseTemperature() >= WARM_BIOME_TEMPERATURE;
+    }
+
+    private static double warmFactor(Biome biome) {
+        return isWarmBiome(biome) ? Config.WARM_BIOME_GAIN_FACTOR.get() : 1.0;
+    }
+
+    private static void buildPressure(ServerPlayer player, FlareData data, long now) {
+        data.addPressure(gainBreakdown(player, data, now).perSecond());
     }
 
     /** Damping window = remaining duration of a medication effect, so the HUD icon shows it. */

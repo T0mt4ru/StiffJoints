@@ -5,6 +5,9 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.core.Holder;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -37,15 +40,32 @@ public class ReumaCommand {
                 ? "never"
                 : seconds(now - data.getLastDoseTime()) + " s ago";
 
+        BlockPos pos = player.blockPosition();
+        Holder<Biome> biomeHolder = player.level().getBiome(pos);
+        Biome biome = biomeHolder.value();
+        String biomeName = biomeHolder.unwrapKey().map(key -> key.location().toString()).orElse("unknown");
+        String climate = biome.coldEnoughToSnow(pos) ? "COLD, pressure builds faster"
+                : FlareHandler.isWarmBiome(biome) ? "WARM, pressure builds slower"
+                : "neutral";
+        FlareHandler.GainBreakdown gain = FlareHandler.gainBreakdown(player, data, now);
+
         String text = String.format(
                 "Stiff Joints%n"
                         + "  pressure: %.1f / %.0f%n"
+                        + "  gain: %.2f per minute%n"
+                        + "    passive %.3f/s, cold %.3f/s, rain %.3f/s, sprint %.3f/s%n"
+                        + "    x%.2f warm biome, x%.2f damped, x%.2f config multiplier%n"
+                        + "  biome: %s (base temp %.2f): %s%n"
                         + "  flare chance per roll: %.1f%%%n"
                         + "  flaring: %s%n"
                         + "  damped: %s%n"
                         + "  cooldown: %s%n"
                         + "  last dose: %s%s",
                 data.getPressure(), FlareData.MAX_PRESSURE,
+                gain.perSecond() * 60.0,
+                gain.passive(), gain.cold(), gain.rain(), gain.sprint(),
+                gain.warmFactor(), gain.dampedFactor(), gain.multiplier(),
+                biomeName, biome.getBaseTemperature(), climate,
                 FlareHandler.flareChance(data, now) * 100.0,
                 remaining(data.isFlaring(now), data.getFlareUntil() - now),
                 remaining(data.isDamped(now), data.getDampingUntil() - now),

@@ -54,5 +54,13 @@ public class Config {
                     + "1.0 = no effect, 0.6 = 40% slower. Warm biomes never lower pressure, they only slow the gain.")
             .defineInRange("warm_biome_gain_factor", 0.6, 0.0, 1.0);
 
+    public static final ModConfigSpec.DoubleValue SLEEP_PRESSURE_RELIEF = BUILDER
+            .comment("Flare pressure removed when you wake up after sleeping through the night.")
+            .defineInRange("sleep_pressure_relief", 25.0, 0.0, 100.0);
+
+    public static final ModConfigSpec.IntValue MORNING_STIFFNESS_SECONDS = BUILDER
+            .comment("Base duration of the Slowness you wake up with. Scales up to 3x at full pressure. 0 = off.")
+            .defineInRange("morning_stiffness_seconds", 20, 0, 300);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }

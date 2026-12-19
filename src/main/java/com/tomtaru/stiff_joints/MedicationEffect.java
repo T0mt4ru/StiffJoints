@@ -12,7 +12,6 @@ import java.util.function.Supplier;
 /**
  * The effect carried by every medication potion. While it is active the player is "damped":
  * the effect's remaining duration IS the damping window (FlareHandler reads it every second).
- *
  * Amplifier 0 = normal/extended, amplifier 1 = potent.
  * onEffectStarted runs on every dose (drinking, splash, or topping up), server side only.
  */
@@ -35,8 +34,29 @@ public class MedicationEffect extends MobEffect {
         this.potentWeaknessFactor = potentWeaknessFactor;
     }
 
+    /**
+     * Re-adds the active effect without swirl particles. The HUD icon stays. Doing it here covers every
+     * delivery route (drinking, splash, lingering, tipped arrows), because they all end up in addEffect.
+     */
+    private void hideParticles(LivingEntity entity) {
+        MobEffectInstance active = null;
+        for (MobEffectInstance candidate : entity.getActiveEffects()) {
+            if (candidate.getEffect().value() == this) {
+                active = candidate;
+                break;
+            }
+        }
+        if (active == null || !active.isVisible()) return;
+
+        entity.forceAddEffect(new MobEffectInstance(
+                active.getEffect(), active.getDuration(), active.getAmplifier(), false, false, true), null);
+    }
+
     @Override
     public void onEffectStarted(LivingEntity entity, int amplifier) {
+        if (entity.level().isClientSide) return;
+        hideParticles(entity);
+
         if (!(entity instanceof ServerPlayer player)) return;
         if (!Config.ENABLED.get()) return;
 

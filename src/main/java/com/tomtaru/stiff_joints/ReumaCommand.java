@@ -25,6 +25,7 @@ public class ReumaCommand {
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.literal("status").executes(ReumaCommand::status))
                         .then(Commands.literal("flare").executes(ReumaCommand::flare))
+                        .then(Commands.literal("wake").executes(ReumaCommand::wake))
                         .then(Commands.literal("reset").executes(ReumaCommand::reset))
                         .then(Commands.literal("set")
                                 .then(Commands.argument("pressure", DoubleArgumentType.doubleArg(0, FlareData.MAX_PRESSURE))
@@ -82,6 +83,13 @@ public class ReumaCommand {
         FlareData data = player.getData(ModAttachments.FLARE_DATA);
         FlareHandler.startFlare(player, data, player.level().getGameTime());
         ctx.getSource().sendSuccess(() -> Component.literal("Flare triggered."), false);
+        return 1;
+    }
+
+    private static int wake(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        SleepHandler.applyWakeUp(player);
+        ctx.getSource().sendSuccess(() -> Component.literal("Simulated waking up after a full night."), false);
         return 1;
     }
 

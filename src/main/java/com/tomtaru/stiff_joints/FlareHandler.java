@@ -10,6 +10,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.biome.Biome;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -33,6 +34,12 @@ public class FlareHandler {
     private static final double RAIN_PER_SECOND = 0.04;
     private static final double SPRINT_PER_SECOND = 0.02;
     private static final double PER_BLOCK_BROKEN = 0.05;
+
+    // --- Jump strain: each jump adds 1, it drains 1 per second. Pressure only while above the threshold,
+    //     so a few jumps (or one jump per second) are free; hopping around or pillaring up costs a little.
+    public static final double JUMP_STRAIN_THRESHOLD = 3.0;
+    private static final double JUMP_STRAIN_DRAIN_PER_SECOND = 1.0;
+    private static final double JUMP_STRAIN_MAX = 10.0;
     private static final double DAMPED_GAIN_FACTOR = 0.25;   // buildup is slowed while damped
     private static final float WARM_BIOME_TEMPERATURE = 1.0f; // base temperature at/above which a biome is "warm"
 
@@ -40,8 +47,8 @@ public class FlareHandler {
     private static final double BASE_CHANCE = 0.01;          // never zero, so it stays unpredictable
     private static final double PRESSURE_CHANCE = 0.60;      // added at 100 pressure (scales with pressure^2)
     private static final double DAMPED_CHANCE_FACTOR = 0.30;
-    private static final int FLARE_MIN_TICKS = 20 * 60;      // 20 s
-    private static final int FLARE_EXTRA_TICKS = 20 * 40;    // up to +40 s -> 60-100 s total
+    private static final int FLARE_MIN_TICKS = 20 * 20;      // 20 s
+    private static final int FLARE_EXTRA_TICKS = 20 * 40;    // up to +40 s -> 20-60 s total
     private static final double FLARE_PRESSURE_RELEASE = 35.0; // a flare "lets off steam" so it can't chain
 
     // --- Background stiffness ---
@@ -78,8 +85,35 @@ public class FlareHandler {
         if (!(event.getPlayer() instanceof ServerPlayer player)) return;
         if (!Config.ENABLED.get()) return;
         FlareData data = player.getData(ModAttachments.FLARE_DATA);
+        addEventPressure(player, data, PER_BLOCK_BROKEN);
+    }
+
+    @SubscribeEvent
+    public static void onJump(LivingEvent.LivingJumpEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!Config.ENABLED.get()) return;
+        double perJump = Config.JUMP_PRESSURE.get();
+        if (perJump <= 0.0) return;
+
+        long now = player.level().getGameTime();
+        JumpStrain strain = player.getData(ModAttachments.JUMP_STRAIN);
+        double level = strain.registerJump(now, JUMP_STRAIN_DRAIN_PER_SECOND, JUMP_STRAIN_MAX);
+        if (level > JUMP_STRAIN_THRESHOLD) {
+            addEventPressure(player, player.getData(ModAttachments.FLARE_DATA), perJump);
+        }
+    }
+
+    /** Current jump strain, for /reuma status. */
+    public static double jumpStrain(ServerPlayer player, long now) {
+        return player.getData(ModAttachments.JUMP_STRAIN).current(now, JUMP_STRAIN_DRAIN_PER_SECOND);
+    }
+
+    /** One-off gains (blocks, jumps) get the same modifiers as the per-second gain: warm biome, damping, config. */
+    private static void addEventPressure(ServerPlayer player, FlareData data, double amount) {
+        long now = player.level().getGameTime();
         Biome biome = player.level().getBiome(player.blockPosition()).value();
-        data.addPressure(PER_BLOCK_BROKEN * warmFactor(biome) * Config.PRESSURE_GAIN_MULTIPLIER.get());
+        double damped = data.isDamped(now) ? DAMPED_GAIN_FACTOR : 1.0;
+        data.addPressure(amount * warmFactor(biome) * damped * Config.PRESSURE_GAIN_MULTIPLIER.get());
     }
 
     /** Everything that feeds pressure gain, so /reuma status can show exactly what is happening. */

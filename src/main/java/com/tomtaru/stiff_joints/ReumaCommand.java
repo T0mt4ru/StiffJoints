@@ -56,6 +56,7 @@ public class ReumaCommand {
                         + "  gain: %.2f per minute%n"
                         + "    passive %.3f/s, cold %.3f/s, rain %.3f/s, sprint %.3f/s%n"
                         + "    x%.2f warm biome, x%.2f damped, x%.2f config multiplier%n"
+                        + "  jump strain: %.1f (adds pressure above %.1f)%n"
                         + "  biome: %s (base temp %.2f): %s%n"
                         + "  flare chance per roll: %.1f%%%n"
                         + "  flaring: %s%n"
@@ -66,6 +67,7 @@ public class ReumaCommand {
                 gain.perSecond() * 60.0,
                 gain.passive(), gain.cold(), gain.rain(), gain.sprint(),
                 gain.warmFactor(), gain.dampedFactor(), gain.multiplier(),
+                FlareHandler.jumpStrain(player, now), FlareHandler.JUMP_STRAIN_THRESHOLD,
                 biomeName, biome.getBaseTemperature(), climate,
                 FlareHandler.flareChance(data, now) * 100.0,
                 remaining(data.isFlaring(now), data.getFlareUntil() - now),

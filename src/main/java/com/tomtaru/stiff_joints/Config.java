@@ -31,7 +31,7 @@ public class Config {
 
     public static final ModConfigSpec.IntValue MEDICATION_WEAKNESS_DURATION_SECONDS = BUILDER
             .comment("Base duration of the Weakness side effect. Amber Tonic = 1.0x, Spore Elixir = 1.5x, potent variants adjust.")
-            .defineInRange("medication_weakness_duration_seconds", 60, 0, 120);
+            .defineInRange("medication_weakness_duration_seconds", 20, 0, 120);
 
     public static final ModConfigSpec.BooleanValue SUBTLE_INDICATORS = BUILDER
             .comment("Optional subtle visual/sound cues for flares (accessibility).")
@@ -60,12 +60,17 @@ public class Config {
 
     public static final ModConfigSpec.IntValue MORNING_STIFFNESS_SECONDS = BUILDER
             .comment("Base duration of the Slowness you wake up with. Scales up to 3x at full pressure. 0 = off.")
-            .defineInRange("morning_stiffness_seconds", 30, 0, 300);
+            .defineInRange("morning_stiffness_seconds", 20, 0, 300);
 
     public static final ModConfigSpec.BooleanValue DEBUG_SCREEN = BUILDER
             .comment("Show Stiff Joints info (pressure, flare chance, timers) on the F3 screen. "
                     + "When off, the server does not send your pressure to you at all.")
             .define("debug_screen", true);
+
+    public static final ModConfigSpec.DoubleValue JUMP_PRESSURE = BUILDER
+            .comment("Pressure added per jump while you are jumping a lot (jump strain above its threshold). "
+                    + "A few jumps are free. 0 = jumping never adds pressure.")
+            .defineInRange("jump_pressure", 0.03, 0.0, 5.0);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 }

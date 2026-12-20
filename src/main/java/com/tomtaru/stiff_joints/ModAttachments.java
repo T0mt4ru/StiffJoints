@@ -17,4 +17,9 @@ public class ModAttachments {
                     .serialize(FlareData.CODEC)
                     .copyOnDeath()
                     .build());
+
+    // Not serialized on purpose: jump strain is short-lived and resets on death or relog.
+    public static final Supplier<AttachmentType<JumpStrain>> JUMP_STRAIN = ATTACHMENT_TYPES.register(
+            "jump_strain",
+            () -> AttachmentType.builder(JumpStrain::new).build());
 }

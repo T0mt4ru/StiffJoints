@@ -14,7 +14,7 @@ public class DebugScreenHandler {
     @SubscribeEvent
     public static void onDebugText(CustomizeGuiOverlayEvent.DebugText event) {
         FlareSyncPayload p = ClientFlareState.get();
-        if (p == null) return;
+        if (p == null || p.pressure() < 0.0f) return;
 
         int passed = ClientFlareState.ticksSinceReceived();
         List<String> left = event.getLeft();

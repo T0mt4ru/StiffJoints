@@ -24,5 +24,7 @@ public class TmtSJMain {
 
         // SERVER config: one file per world, synced to clients, matches "enabled per world/server".
         modContainer.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+        // CLIENT config: visual preferences (vignette), per player.
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
     }
 }

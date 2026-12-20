@@ -7,7 +7,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class FlareSync {
 
     public static void send(ServerPlayer player, FlareData data, long now) {
-        if (!Config.DEBUG_SCREEN.get()) return;
+        if (!Config.DEBUG_SCREEN.get()) {
+            // Pressure -1 = "no F3 section". The flare timer is still sent, the vignette needs it.
+            PacketDistributor.sendToPlayer(player, new FlareSyncPayload(
+                    -1.0f, 0.0f, (int) Math.max(0L, data.getFlareUntil() - now), 0, 0, 0.0f));
+            return;
+        }
 
         FlareHandler.GainBreakdown gain = FlareHandler.gainBreakdown(player, data, now);
         PacketDistributor.sendToPlayer(player, new FlareSyncPayload(

@@ -40,8 +40,8 @@ public class FlareHandler {
     private static final double BASE_CHANCE = 0.01;          // never zero, so it stays unpredictable
     private static final double PRESSURE_CHANCE = 0.60;      // added at 100 pressure (scales with pressure^2)
     private static final double DAMPED_CHANCE_FACTOR = 0.30;
-    private static final int FLARE_MIN_TICKS = 20 * 20;      // 20 s
-    private static final int FLARE_EXTRA_TICKS = 20 * 40;    // up to +40 s -> 20-60 s total
+    private static final int FLARE_MIN_TICKS = 20 * 60;      // 20 s
+    private static final int FLARE_EXTRA_TICKS = 20 * 40;    // up to +40 s -> 60-100 s total
     private static final double FLARE_PRESSURE_RELEASE = 35.0; // a flare "lets off steam" so it can't chain
 
     // --- Background stiffness ---

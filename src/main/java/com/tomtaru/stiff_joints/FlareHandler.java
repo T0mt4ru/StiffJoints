@@ -47,9 +47,8 @@ public class FlareHandler {
     private static final double BASE_CHANCE = 0.01;          // never zero, so it stays unpredictable
     private static final double PRESSURE_CHANCE = 0.60;      // added at 100 pressure (scales with pressure^2)
     private static final double DAMPED_CHANCE_FACTOR = 0.30;
-    private static final int FLARE_MIN_TICKS = 20 * 60;      // 20 s
+    private static final int FLARE_MIN_TICKS = 20 * 60;      // 60 s
     private static final int FLARE_EXTRA_TICKS = 20 * 40;    // up to +40 s -> 60-100 s total
-    private static final double FLARE_PRESSURE_RELEASE = 35.0; // a flare "lets off steam" so it can't chain
 
     // --- Background stiffness ---
     private static final double BACKGROUND_SLOWNESS_THRESHOLD = 40.0;
@@ -67,6 +66,7 @@ public class FlareHandler {
         FlareData data = player.getData(ModAttachments.FLARE_DATA);
 
         syncDamping(player, data, now);
+        deliverRelief(data, now);
         buildPressure(player, data, now);
 
         if ((now + player.getId()) % ROLL_INTERVAL == 0
@@ -163,6 +163,22 @@ public class FlareHandler {
         data.setDampingUntil(remaining > 0 ? now + remaining : 0L);
     }
 
+    /** Medication relief is paid out evenly over what is left of the relief window. */
+    private static void deliverRelief(FlareData data, long now) {
+        long remaining = data.getDampingUntil() - now;
+        if (remaining <= 0) {
+            data.resetReliefWindow(); // window over: relief that was not paid out yet is lost
+            return;
+        }
+        double pending = data.getPendingRelief();
+        if (pending <= 0.0) return;
+
+        double share = remaining <= UPDATE_INTERVAL ? 1.0 : (double) UPDATE_INTERVAL / remaining;
+        double amount = pending * share;
+        data.addPressure(-amount);
+        data.addPendingRelief(-amount);
+    }
+
     private static int remainingTicks(ServerPlayer player, Holder<MobEffect> effect) {
         MobEffectInstance instance = player.getEffect(effect);
         return instance == null ? 0 : instance.getDuration();
@@ -183,7 +199,8 @@ public class FlareHandler {
         long flareEnd = now + duration;
         data.setFlareUntil(flareEnd);
         data.setCooldownUntil(flareEnd + Config.POST_FLARE_COOLDOWN_SECONDS.get() * 20L);
-        data.addPressure(-FLARE_PRESSURE_RELEASE);
+        // A flare lets off steam: it releases a share of the pressure you have (config), so it never zeroes you.
+        data.addPressure(-data.getPressure() * Config.FLARE_PRESSURE_RELEASE_FRACTION.get());
 
         if (Config.SUBTLE_INDICATORS.get()) {
             player.displayClientMessage(Component.literal("Your joints stiffen up..."), true);

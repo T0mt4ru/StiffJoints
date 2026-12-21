@@ -38,11 +38,13 @@ public class Config {
             .define("subtle_indicators", true);
 
     public static final ModConfigSpec.DoubleValue AMBER_PRESSURE_RELIEF = BUILDER
-            .comment("Flare pressure removed instantly by Amber Tonic (any variant at normal strength).")
+            .comment("Total flare pressure Amber Tonic removes per relief window, paid out gradually over the window "
+                    + "(any variant at normal strength).")
             .defineInRange("amber_pressure_relief", 25.0, 0.0, 100.0);
 
     public static final ModConfigSpec.DoubleValue SPORE_PRESSURE_RELIEF = BUILDER
-            .comment("Flare pressure removed instantly by Spore Elixir (any variant at normal strength).")
+            .comment("Total flare pressure Spore Elixir removes per relief window, paid out gradually over the window "
+                    + "(any variant at normal strength).")
             .defineInRange("spore_pressure_relief", 45.0, 0.0, 100.0);
 
     public static final ModConfigSpec.DoubleValue POTENT_EFFECT_MULTIPLIER = BUILDER
@@ -71,6 +73,15 @@ public class Config {
             .comment("Pressure added per jump while you are jumping a lot (jump strain above its threshold). "
                     + "A few jumps are free. 0 = jumping never adds pressure.")
             .defineInRange("jump_pressure", 0.03, 0.0, 5.0);
+
+    public static final ModConfigSpec.IntValue OVERDOSE_NAUSEA_SECONDS = BUILDER
+            .comment("Nausea you get from taking medication while a relief effect is already active. 0 = off.")
+            .defineInRange("overdose_nausea_seconds", 10, 0, 60);
+
+    public static final ModConfigSpec.DoubleValue FLARE_PRESSURE_RELEASE_FRACTION = BUILDER
+            .comment("Share of your current pressure a flare releases when it starts. 0.5 = half, "
+                    + "0 = pressure stays as it was, 1 = back to zero. The post-flare cooldown prevents chained flares anyway.")
+            .defineInRange("flare_pressure_release_fraction", 0.5, 0.0, 1.0);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 }

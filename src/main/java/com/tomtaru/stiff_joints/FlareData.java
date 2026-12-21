@@ -15,25 +15,40 @@ public class FlareData {
             Codec.LONG.optionalFieldOf("last_dose_time", 0L).forGetter(d -> d.lastDoseTime),
             Codec.LONG.optionalFieldOf("damping_until", 0L).forGetter(d -> d.dampingUntil),
             Codec.LONG.optionalFieldOf("flare_until", 0L).forGetter(d -> d.flareUntil),
-            Codec.LONG.optionalFieldOf("cooldown_until", 0L).forGetter(d -> d.cooldownUntil)
+            Codec.LONG.optionalFieldOf("cooldown_until", 0L).forGetter(d -> d.cooldownUntil),
+            Codec.DOUBLE.optionalFieldOf("pending_relief", 0.0).forGetter(d -> d.pendingRelief),
+            Codec.DOUBLE.optionalFieldOf("window_relief", 0.0).forGetter(d -> d.windowRelief),
+            Codec.DOUBLE.optionalFieldOf("window_flare_cut", 0.0).forGetter(d -> d.windowFlareCut)
     ).apply(i, FlareData::new));
 
     private double pressure;
-    private long lastDoseTime;   // when maintenance medication was last taken
-    private long dampingUntil;   // reduced flare chance until this tick
-    private long flareUntil;     // active flare until this tick
-    private long cooldownUntil;  // no new flare until this tick
+    private long lastDoseTime;     // when medication that actually gave relief was last taken
+    private long dampingUntil;     // relief window (reduced flare chance) until this tick
+    private long flareUntil;       // active flare until this tick
+    private long cooldownUntil;    // no new flare until this tick
+
+    // Medication relief window (see MedicationEffect / FlareHandler.deliverRelief)
+    private double pendingRelief;  // relief granted but not yet paid out
+    private double windowRelief;   // largest relief total granted in the current window
+    private double windowFlareCut; // largest flare shortening applied in the current window
+
+    // Not saved: the last time any relief effect was applied, to tell a lingering cloud from a new dose.
+    private long lastApplicationTick = -1000L;
 
     public FlareData() {
-        this(0.0, 0L, 0L, 0L, 0L);
+        this(0.0, 0L, 0L, 0L, 0L, 0.0, 0.0, 0.0);
     }
 
-    public FlareData(double pressure, long lastDoseTime, long dampingUntil, long flareUntil, long cooldownUntil) {
+    public FlareData(double pressure, long lastDoseTime, long dampingUntil, long flareUntil, long cooldownUntil,
+                     double pendingRelief, double windowRelief, double windowFlareCut) {
         this.pressure = clamp(pressure);
         this.lastDoseTime = lastDoseTime;
         this.dampingUntil = dampingUntil;
         this.flareUntil = flareUntil;
         this.cooldownUntil = cooldownUntil;
+        this.pendingRelief = Math.max(0.0, pendingRelief);
+        this.windowRelief = Math.max(0.0, windowRelief);
+        this.windowFlareCut = Math.max(0.0, windowFlareCut);
     }
 
     private static double clamp(double v) {
@@ -59,11 +74,31 @@ public class FlareData {
     public boolean isOnCooldown(long now) { return now < cooldownUntil; }
     public void setCooldownUntil(long t) { this.cooldownUntil = t; }
 
+    public double getPendingRelief() { return pendingRelief; }
+    public void addPendingRelief(double delta) { this.pendingRelief = Math.max(0.0, this.pendingRelief + delta); }
+
+    public double getWindowRelief() { return windowRelief; }
+    public void setWindowRelief(double v) { this.windowRelief = Math.max(0.0, v); }
+
+    public double getWindowFlareCut() { return windowFlareCut; }
+    public void setWindowFlareCut(double v) { this.windowFlareCut = Math.max(0.0, v); }
+
+    /** The relief window is over: whatever relief was not paid out yet is lost. */
+    public void resetReliefWindow() {
+        this.pendingRelief = 0.0;
+        this.windowRelief = 0.0;
+        this.windowFlareCut = 0.0;
+    }
+
+    public long getLastApplicationTick() { return lastApplicationTick; }
+    public void setLastApplicationTick(long t) { this.lastApplicationTick = t; }
+
     public void reset() {
         this.pressure = 0.0;
         this.lastDoseTime = 0L;
         this.dampingUntil = 0L;
         this.flareUntil = 0L;
         this.cooldownUntil = 0L;
+        resetReliefWindow();
     }
 }

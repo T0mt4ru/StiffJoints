@@ -20,8 +20,9 @@ import java.util.function.Supplier;
  * Rules:
  * - Relief is paid out gradually over the window (FlareHandler.deliverRelief), not instantly.
  * - Strongest dose wins: within one window only the part above the largest total so far counts.
- * - Taking a dose while protection is still at full strength is an overdose: Nausea on top of the usual Weakness.
+ * - Taking a dose while protection is still at full strength is an overdose: Nausea on top of the usual Fragility.
  *   Once the window starts wearing off (last 30%), topping up is fine.
+ * - Fragility (taking more damage) lasts at least half the relief window (config): immunosuppression lasts as long as the medicine works.
  */
 public class MedicationEffect extends MobEffect {
     private static final double MAX_FLARE_CUT = 0.9;          // a dose never removes more than 90% of the flare left
@@ -29,18 +30,18 @@ public class MedicationEffect extends MobEffect {
 
     private final Supplier<Double> baseRelief;   // relief total at amplifier 0 (from config)
     private final double flareCut;               // fraction of the active flare's remaining time removed
-    private final double weaknessFactor;         // x medication_weakness_duration_seconds
-    private final int potentWeaknessAmplifier;   // Weakness level for the potent variant (0 = I, 1 = II)
-    private final double potentWeaknessFactor;
+    private final double sideEffectFactor;       // x side_effect_duration_seconds
+    private final int potentSideEffectAmplifier; // Fragility level for the potent variant (0 = I, 1 = II)
+    private final double potentSideEffectFactor;
 
     public MedicationEffect(int color, Supplier<Double> baseRelief, double flareCut,
-                            double weaknessFactor, int potentWeaknessAmplifier, double potentWeaknessFactor) {
+                            double sideEffectFactor, int potentSideEffectAmplifier, double potentSideEffectFactor) {
         super(MobEffectCategory.BENEFICIAL, color);
         this.baseRelief = baseRelief;
         this.flareCut = flareCut;
-        this.weaknessFactor = weaknessFactor;
-        this.potentWeaknessAmplifier = potentWeaknessAmplifier;
-        this.potentWeaknessFactor = potentWeaknessFactor;
+        this.sideEffectFactor = sideEffectFactor;
+        this.potentSideEffectAmplifier = potentSideEffectAmplifier;
+        this.potentSideEffectFactor = potentSideEffectFactor;
     }
 
     private MobEffectInstance findActive(LivingEntity entity) {
@@ -113,8 +114,8 @@ public class MedicationEffect extends MobEffect {
             data.setWindowTotalTicks(data.getDampingUntil() - now); // the wear-off fade is measured against this
         }
 
-        // 4) Side effects: Weakness on every dose, plus Nausea when mixing doses.
-        applyWeakness(player, potent);
+        // 4) Side effects: Fragility on every dose, plus Nausea when mixing doses.
+        applyFragility(player, potent, windowTicks);
         if (overdose) {
             int nauseaSeconds = Config.OVERDOSE_NAUSEA_SECONDS.get();
             if (nauseaSeconds > 0) {
@@ -126,13 +127,24 @@ public class MedicationEffect extends MobEffect {
         }
     }
 
-    /** Weakness only hits melee damage, so it never makes an active flare's Slowness/Mining Fatigue worse. */
-    private void applyWeakness(ServerPlayer player, boolean potent) {
-        int baseSeconds = Config.MEDICATION_WEAKNESS_DURATION_SECONDS.get();
-        if (baseSeconds <= 0) return;
-        double factor = potent ? potentWeaknessFactor : weaknessFactor;
-        int amp = potent ? potentWeaknessAmplifier : 0;
-        int ticks = (int) Math.round(baseSeconds * factor * 20.0);
-        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, amp, false, false, true));
+    /**
+     * Fragility (you take more damage) lasts at least a share of the relief window (default half), so you are
+     * immunosuppressed as long as the medicine works. A potent variant adds a short burst of a stronger level on top;
+     * vanilla falls back to the mild long one afterwards.
+     */
+    private void applyFragility(ServerPlayer player, boolean potent, int windowTicks) {
+        int baseSeconds = Config.SIDE_EFFECT_DURATION_SECONDS.get();
+        if (baseSeconds <= 0) return; // 0 = side effect off completely
+
+        double factor = potent ? potentSideEffectFactor : sideEffectFactor;
+        int burstTicks = (int) Math.round(baseSeconds * factor * 20.0);
+        int fromWindow = (int) Math.round(windowTicks * Config.SIDE_EFFECT_WINDOW_FRACTION.get());
+        int longTicks = Math.max(burstTicks, fromWindow);
+        int strongAmplifier = potent ? potentSideEffectAmplifier : 0;
+
+        player.addEffect(new MobEffectInstance(ModEffects.FRAGILITY, longTicks, 0, false, false, true));
+        if (strongAmplifier > 0) {
+            player.addEffect(new MobEffectInstance(ModEffects.FRAGILITY, burstTicks, strongAmplifier, false, false, true));
+        }
     }
 }

@@ -15,4 +15,8 @@ public class ModEffects {
 
     public static final DeferredHolder<MobEffect, MedicationEffect> SPORE_RELIEF = EFFECTS.register("spore_relief",
             () -> new MedicationEffect(0xD65DB1, Config.SPORE_PRESSURE_RELIEF, 0.60, 4.5, 1, 3.0));
+
+    // The immunosuppression side effect of medication: you take more damage.
+    public static final DeferredHolder<MobEffect, FragilityEffect> FRAGILITY = EFFECTS.register("fragility",
+            () -> new FragilityEffect(0x8C7A9E));
 }

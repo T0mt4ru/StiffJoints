@@ -1,7 +1,7 @@
-
 {
   "effect.stiff_joints.amber_relief": "Amber Relief",
   "effect.stiff_joints.spore_relief": "Spore Relief",
+  "effect.stiff_joints.fragility": "Fragility",
   "item.minecraft.potion.effect.amber_tonic": "Amber Tonic",
   "item.minecraft.potion.effect.long_amber_tonic": "Extended Amber Tonic",
   "item.minecraft.potion.effect.strong_amber_tonic": "Potent Amber Tonic",

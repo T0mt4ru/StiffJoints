@@ -29,9 +29,10 @@ public class Config {
             .comment("Protected rest time after a flare ends, during which no new flare can start.")
             .defineInRange("post_flare_cooldown_seconds", 300, 0, 3600);
 
-    public static final ModConfigSpec.IntValue MEDICATION_WEAKNESS_DURATION_SECONDS = BUILDER
-            .comment("Base duration of the Weakness side effect. Amber Tonic = 1.0x, Spore Elixir = 4.5x (injection-day malaise), potent variants adjust.")
-            .defineInRange("medication_weakness_duration_seconds", 20, 0, 120);
+    public static final ModConfigSpec.IntValue SIDE_EFFECT_DURATION_SECONDS = BUILDER
+            .comment("Minimum duration of the Fragility side effect (taking more damage), and the length of the strong burst of potent variants. "
+                    + "Amber Tonic = 1.0x, Spore Elixir = 4.5x, potent variants adjust. 0 turns the side effect off completely.")
+            .defineInRange("side_effect_duration_seconds", 20, 0, 120);
 
     public static final ModConfigSpec.BooleanValue SUBTLE_INDICATORS = BUILDER
             .comment("Optional subtle visual/sound cues for flares (accessibility).")
@@ -83,6 +84,16 @@ public class Config {
             .comment("Share of your current pressure a flare releases when it starts. 0.5 = half, "
                     + "0 = pressure stays as it was, 1 = back to zero. The post-flare cooldown prevents chained flares anyway.")
             .defineInRange("flare_pressure_release_fraction", 0.5, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue SIDE_EFFECT_WINDOW_FRACTION = BUILDER
+            .comment("Fragility lasts at least this share of the relief window: you are immunosuppressed as long "
+                    + "as the medicine works. 0.5 = half the window, 0 = only the fixed duration above.")
+            .defineInRange("side_effect_window_fraction", 0.5, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue FRAGILITY_PER_LEVEL = BUILDER
+            .comment("Extra damage you take per level of Fragility (the medication side effect). "
+                    + "0.2 = +20% at level I, +40% at level II. Does not apply to the void or /kill.")
+            .defineInRange("fragility_per_level", 0.20, 0.0, 1.0);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 }

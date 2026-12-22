@@ -49,7 +49,7 @@ public class SleepHandler {
 
         // Always some stiffness, up to 3x as long at full pressure (default 20 s -> 60 s).
         double pressure = data.getPressure();
-        boolean damped = data.isDamped(now);
+        boolean damped = data.isProtected(now);
         double seconds = baseSeconds * (1.0 + 2.0 * pressure / FlareData.MAX_PRESSURE);
         if (damped) seconds *= STIFFNESS_DAMPED_FACTOR;
         int ticks = (int) Math.round(seconds * 20.0);

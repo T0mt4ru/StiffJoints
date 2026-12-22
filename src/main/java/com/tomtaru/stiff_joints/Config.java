@@ -30,7 +30,7 @@ public class Config {
             .defineInRange("post_flare_cooldown_seconds", 300, 0, 3600);
 
     public static final ModConfigSpec.IntValue MEDICATION_WEAKNESS_DURATION_SECONDS = BUILDER
-            .comment("Base duration of the Weakness side effect. Amber Tonic = 1.0x, Spore Elixir = 1.5x, potent variants adjust.")
+            .comment("Base duration of the Weakness side effect. Amber Tonic = 1.0x, Spore Elixir = 4.5x (injection-day malaise), potent variants adjust.")
             .defineInRange("medication_weakness_duration_seconds", 20, 0, 120);
 
     public static final ModConfigSpec.BooleanValue SUBTLE_INDICATORS = BUILDER
@@ -44,7 +44,8 @@ public class Config {
 
     public static final ModConfigSpec.DoubleValue SPORE_PRESSURE_RELIEF = BUILDER
             .comment("Total flare pressure Spore Elixir removes per relief window, paid out gradually over the window "
-                    + "(any variant at normal strength).")
+                    + "(any variant at normal strength). Over its long window this is only a trickle, "
+                    + "the main benefit of Spore Elixir is the protection itself.")
             .defineInRange("spore_pressure_relief", 45.0, 0.0, 100.0);
 
     public static final ModConfigSpec.DoubleValue POTENT_EFFECT_MULTIPLIER = BUILDER

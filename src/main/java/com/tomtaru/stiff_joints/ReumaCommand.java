@@ -62,6 +62,7 @@ public class ReumaCommand {
                         + "  flaring: %s%n"
                         + "  damped: %s%n"
                         + "  relief: %.1f still to come (largest dose this window: %.1f)%n"
+                        + "  protection: %.0f%% (fades over the last 30%% of a window)%n"
                         + "  cooldown: %s%n"
                         + "  last dose: %s%s",
                 data.getPressure(), FlareData.MAX_PRESSURE,
@@ -74,6 +75,7 @@ public class ReumaCommand {
                 remaining(data.isFlaring(now), data.getFlareUntil() - now),
                 remaining(data.isDamped(now), data.getDampingUntil() - now),
                 data.getPendingRelief(), data.getWindowRelief(),
+                data.protection(now) * 100.0,
                 remaining(data.isOnCooldown(now), data.getCooldownUntil() - now),
                 dose,
                 Config.ENABLED.get() ? "" : "\n  (mod is disabled in config)");

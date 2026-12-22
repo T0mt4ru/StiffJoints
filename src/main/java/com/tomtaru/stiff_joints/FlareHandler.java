@@ -40,13 +40,13 @@ public class FlareHandler {
     public static final double JUMP_STRAIN_THRESHOLD = 3.0;
     private static final double JUMP_STRAIN_DRAIN_PER_SECOND = 1.0;
     private static final double JUMP_STRAIN_MAX = 10.0;
-    private static final double DAMPED_GAIN_FACTOR = 0.25;   // buildup is slowed while damped
+    private static final double DAMPED_GAIN_FACTOR = 0.25;   // gain multiplier at full medication protection (fades back to 1.0 as it wears off)
     private static final float WARM_BIOME_TEMPERATURE = 1.0f; // base temperature at/above which a biome is "warm"
 
     // --- Flare rolls ---
     private static final double BASE_CHANCE = 0.01;          // never zero, so it stays unpredictable
     private static final double PRESSURE_CHANCE = 0.60;      // added at 100 pressure (scales with pressure^2)
-    private static final double DAMPED_CHANCE_FACTOR = 0.30;
+    private static final double DAMPED_CHANCE_FACTOR = 0.30; // flare chance multiplier at full medication protection (fades back to 1.0)
     private static final int FLARE_MIN_TICKS = 20 * 60;      // 60 s
     private static final int FLARE_EXTRA_TICKS = 20 * 40;    // up to +40 s -> 60-100 s total
 
@@ -112,7 +112,7 @@ public class FlareHandler {
     private static void addEventPressure(ServerPlayer player, FlareData data, double amount) {
         long now = player.level().getGameTime();
         Biome biome = player.level().getBiome(player.blockPosition()).value();
-        double damped = data.isDamped(now) ? DAMPED_GAIN_FACTOR : 1.0;
+        double damped = gainFactor(data, now);
         data.addPressure(amount * warmFactor(biome) * damped * Config.PRESSURE_GAIN_MULTIPLIER.get());
     }
 
@@ -136,7 +136,7 @@ public class FlareHandler {
         double cold = biome.coldEnoughToSnow(pos) ? COLD_PER_SECOND : 0.0;
         double rain = player.level().isRainingAt(pos) ? RAIN_PER_SECOND : 0.0;
         double sprint = player.isSprinting() ? SPRINT_PER_SECOND : 0.0;
-        double damped = data.isDamped(now) ? DAMPED_GAIN_FACTOR : 1.0;
+        double damped = gainFactor(data, now);
 
         return new GainBreakdown(passive, cold, rain, sprint, warmFactor(biome), damped,
                 Config.PRESSURE_GAIN_MULTIPLIER.get());
@@ -149,6 +149,16 @@ public class FlareHandler {
 
     private static double warmFactor(Biome biome) {
         return isWarmBiome(biome) ? Config.WARM_BIOME_GAIN_FACTOR.get() : 1.0;
+    }
+
+    /** Medication protection scales the gain: full protection = DAMPED_GAIN_FACTOR, none = 1. */
+    private static double gainFactor(FlareData data, long now) {
+        return 1.0 - (1.0 - DAMPED_GAIN_FACTOR) * data.protection(now);
+    }
+
+    /** Same for the flare chance: full protection = DAMPED_CHANCE_FACTOR, none = 1. */
+    private static double chanceFactor(FlareData data, long now) {
+        return 1.0 - (1.0 - DAMPED_CHANCE_FACTOR) * data.protection(now);
     }
 
     private static void buildPressure(ServerPlayer player, FlareData data, long now) {
@@ -188,7 +198,7 @@ public class FlareHandler {
     public static double flareChance(FlareData data, long now) {
         double ratio = data.getPressure() / FlareData.MAX_PRESSURE;
         double chance = BASE_CHANCE + PRESSURE_CHANCE * ratio * ratio;
-        if (data.isDamped(now)) chance *= DAMPED_CHANCE_FACTOR;
+        chance *= chanceFactor(data, now);
         chance *= Config.FLARE_CHANCE_MULTIPLIER.get();
         return Math.min(1.0, chance);
     }
@@ -210,7 +220,7 @@ public class FlareHandler {
     private static void applyPhaseEffects(ServerPlayer player, FlareData data, long now) {
         int maxSlowness = Config.MAX_SLOWNESS_AMPLIFIER.get();
         int maxFatigue = Config.MAX_MINING_FATIGUE_AMPLIFIER.get();
-        boolean damped = data.isDamped(now);
+        boolean damped = data.isProtected(now);
 
         if (data.isFlaring(now)) {
             // Flare: strongest effects, one level weaker while medication is working.

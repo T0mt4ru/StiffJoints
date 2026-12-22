@@ -20,7 +20,8 @@ import java.util.function.Supplier;
  * Rules:
  * - Relief is paid out gradually over the window (FlareHandler.deliverRelief), not instantly.
  * - Strongest dose wins: within one window only the part above the largest total so far counts.
- * - Taking a dose while a window is already active is an overdose: Nausea on top of the usual Weakness.
+ * - Taking a dose while protection is still at full strength is an overdose: Nausea on top of the usual Weakness.
+ *   Once the window starts wearing off (last 30%), topping up is fine.
  */
 public class MedicationEffect extends MobEffect {
     private static final double MAX_FLARE_CUT = 0.9;          // a dose never removes more than 90% of the flare left
@@ -78,11 +79,11 @@ public class MedicationEffect extends MobEffect {
         data.setLastApplicationTick(now);
         if (gap < CONTINUOUS_APPLICATION_TICKS) return;
 
-        boolean overdose = data.isDamped(now); // a relief window was already running before this dose
+        boolean overdose = data.protection(now) >= 1.0; // protection still at full strength before this dose
         boolean potent = amplifier >= 1;
         double strength = potent ? Config.POTENT_EFFECT_MULTIPLIER.get() : 1.0;
 
-        if (!overdose) data.resetReliefWindow(); // a new window starts clean
+        if (!overdose) data.startNewReliefWindow(); // a new window starts clean (relief still to come is kept)
 
         // 1) Relief over time: only the part above the biggest dose this window is added.
         double total = baseRelief.get() * strength;
@@ -109,6 +110,7 @@ public class MedicationEffect extends MobEffect {
         // 3) Mark the window right now, not at the next one-second sync, so overlapping doses are seen.
         if (windowTicks > 0) {
             data.setDampingUntil(Math.max(data.getDampingUntil(), now + windowTicks));
+            data.setWindowTotalTicks(data.getDampingUntil() - now); // the wear-off fade is measured against this
         }
 
         // 4) Side effects: Weakness on every dose, plus Nausea when mixing doses.

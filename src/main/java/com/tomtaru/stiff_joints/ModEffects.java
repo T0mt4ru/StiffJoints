@@ -14,5 +14,5 @@ public class ModEffects {
             () -> new MedicationEffect(0xE8A317, Config.AMBER_PRESSURE_RELIEF, 0.25, 1.0, 0, 1.5));
 
     public static final DeferredHolder<MobEffect, MedicationEffect> SPORE_RELIEF = EFFECTS.register("spore_relief",
-            () -> new MedicationEffect(0xD65DB1, Config.SPORE_PRESSURE_RELIEF, 0.60, 1.5, 1, 1.25));
+            () -> new MedicationEffect(0xD65DB1, Config.SPORE_PRESSURE_RELIEF, 0.60, 4.5, 1, 3.0));
 }

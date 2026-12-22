@@ -10,6 +10,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 public class FlareData {
     public static final double MAX_PRESSURE = 100.0;
 
+    /** Protection is at full strength until this share of the relief window is left, then fades out linearly. */
+    public static final double WEAR_OFF_FRACTION = 0.3;
+
     public static final Codec<FlareData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.DOUBLE.optionalFieldOf("pressure", 0.0).forGetter(d -> d.pressure),
             Codec.LONG.optionalFieldOf("last_dose_time", 0L).forGetter(d -> d.lastDoseTime),
@@ -18,12 +21,13 @@ public class FlareData {
             Codec.LONG.optionalFieldOf("cooldown_until", 0L).forGetter(d -> d.cooldownUntil),
             Codec.DOUBLE.optionalFieldOf("pending_relief", 0.0).forGetter(d -> d.pendingRelief),
             Codec.DOUBLE.optionalFieldOf("window_relief", 0.0).forGetter(d -> d.windowRelief),
-            Codec.DOUBLE.optionalFieldOf("window_flare_cut", 0.0).forGetter(d -> d.windowFlareCut)
+            Codec.DOUBLE.optionalFieldOf("window_flare_cut", 0.0).forGetter(d -> d.windowFlareCut),
+            Codec.LONG.optionalFieldOf("window_total_ticks", 0L).forGetter(d -> d.windowTotalTicks)
     ).apply(i, FlareData::new));
 
     private double pressure;
     private long lastDoseTime;     // when medication that actually gave relief was last taken
-    private long dampingUntil;     // relief window (reduced flare chance) until this tick
+    private long dampingUntil;     // relief window (medication protection) until this tick
     private long flareUntil;       // active flare until this tick
     private long cooldownUntil;    // no new flare until this tick
 
@@ -31,16 +35,17 @@ public class FlareData {
     private double pendingRelief;  // relief granted but not yet paid out
     private double windowRelief;   // largest relief total granted in the current window
     private double windowFlareCut; // largest flare shortening applied in the current window
+    private long windowTotalTicks; // length of the window as of the latest dose, the wear-off fade is measured against it
 
     // Not saved: the last time any relief effect was applied, to tell a lingering cloud from a new dose.
     private long lastApplicationTick = -1000L;
 
     public FlareData() {
-        this(0.0, 0L, 0L, 0L, 0L, 0.0, 0.0, 0.0);
+        this(0.0, 0L, 0L, 0L, 0L, 0.0, 0.0, 0.0, 0L);
     }
 
     public FlareData(double pressure, long lastDoseTime, long dampingUntil, long flareUntil, long cooldownUntil,
-                     double pendingRelief, double windowRelief, double windowFlareCut) {
+                     double pendingRelief, double windowRelief, double windowFlareCut, long windowTotalTicks) {
         this.pressure = clamp(pressure);
         this.lastDoseTime = lastDoseTime;
         this.dampingUntil = dampingUntil;
@@ -49,6 +54,7 @@ public class FlareData {
         this.pendingRelief = Math.max(0.0, pendingRelief);
         this.windowRelief = Math.max(0.0, windowRelief);
         this.windowFlareCut = Math.max(0.0, windowFlareCut);
+        this.windowTotalTicks = Math.max(0L, windowTotalTicks);
     }
 
     private static double clamp(double v) {
@@ -65,6 +71,20 @@ public class FlareData {
     public long getDampingUntil() { return dampingUntil; }
     public boolean isDamped(long now) { return now < dampingUntil; }
     public void setDampingUntil(long t) { this.dampingUntil = t; }
+
+    /**
+     * Medication protection from 0 to 1. 1 = full strength, fading to 0 over the last WEAR_OFF_FRACTION
+     * of the window. 0 when no relief window is active.
+     */
+    public double protection(long now) {
+        if (now >= dampingUntil) return 0.0;
+        if (windowTotalTicks <= 0L) return 1.0;
+        double remaining = (double) (dampingUntil - now) / (double) windowTotalTicks;
+        return remaining >= WEAR_OFF_FRACTION ? 1.0 : Math.max(0.0, remaining / WEAR_OFF_FRACTION);
+    }
+
+    /** Still protected enough for the discrete effects (flares one level weaker, no background stiffness). */
+    public boolean isProtected(long now) { return protection(now) >= 0.5; }
 
     public long getFlareUntil() { return flareUntil; }
     public boolean isFlaring(long now) { return now < flareUntil; }
@@ -83,11 +103,21 @@ public class FlareData {
     public double getWindowFlareCut() { return windowFlareCut; }
     public void setWindowFlareCut(double v) { this.windowFlareCut = Math.max(0.0, v); }
 
+    public long getWindowTotalTicks() { return windowTotalTicks; }
+    public void setWindowTotalTicks(long v) { this.windowTotalTicks = Math.max(0L, v); }
+
+    /** A new dose after the old one started wearing off: the "biggest dose" bookkeeping starts over, unpaid relief stays. */
+    public void startNewReliefWindow() {
+        this.windowRelief = 0.0;
+        this.windowFlareCut = 0.0;
+    }
+
     /** The relief window is over: whatever relief was not paid out yet is lost. */
     public void resetReliefWindow() {
         this.pendingRelief = 0.0;
         this.windowRelief = 0.0;
         this.windowFlareCut = 0.0;
+        this.windowTotalTicks = 0L;
     }
 
     public long getLastApplicationTick() { return lastApplicationTick; }

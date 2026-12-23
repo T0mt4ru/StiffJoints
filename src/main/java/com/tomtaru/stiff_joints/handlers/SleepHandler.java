@@ -1,5 +1,9 @@
-package com.tomtaru.stiff_joints;
+package com.tomtaru.stiff_joints.handlers;
 
+import com.tomtaru.stiff_joints.Config;
+import com.tomtaru.stiff_joints.FlareData;
+import com.tomtaru.stiff_joints.ModAttachments;
+import com.tomtaru.stiff_joints.TmtSJMain;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -45,7 +49,7 @@ public class SleepHandler {
 
     private static void applyMorningStiffness(ServerPlayer player, FlareData data, long now) {
         int baseSeconds = Config.MORNING_STIFFNESS_SECONDS.get();
-        if (baseSeconds <= 0) return;
+        if (baseSeconds <= 0 || player.isCreative()) return;
 
         // Always some stiffness, up to 3x as long at full pressure (default 20 s -> 60 s).
         double pressure = data.getPressure();

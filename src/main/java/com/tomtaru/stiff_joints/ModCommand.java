@@ -3,6 +3,8 @@ package com.tomtaru.stiff_joints;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.tomtaru.stiff_joints.handlers.FlareHandler;
+import com.tomtaru.stiff_joints.handlers.SleepHandler;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.world.level.biome.Biome;
@@ -16,20 +18,20 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /** Debug/test commands. Requires permission level 2 (cheats on in singleplayer). */
 @EventBusSubscriber(modid = TmtSJMain.MODID)
-public class ReumaCommand {
+public class ModCommand {
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(
-                Commands.literal("reuma")
+                Commands.literal("stiff_joints")
                         .requires(source -> source.hasPermission(2))
-                        .then(Commands.literal("status").executes(ReumaCommand::status))
-                        .then(Commands.literal("flare").executes(ReumaCommand::flare))
-                        .then(Commands.literal("wake").executes(ReumaCommand::wake))
-                        .then(Commands.literal("reset").executes(ReumaCommand::reset))
+                        .then(Commands.literal("status").executes(ModCommand::status))
+                        .then(Commands.literal("flare").executes(ModCommand::flare))
+                        .then(Commands.literal("wake").executes(ModCommand::wake))
+                        .then(Commands.literal("reset").executes(ModCommand::reset))
                         .then(Commands.literal("set")
                                 .then(Commands.argument("pressure", DoubleArgumentType.doubleArg(0, FlareData.MAX_PRESSURE))
-                                        .executes(ReumaCommand::set))));
+                                        .executes(ModCommand::set))));
     }
 
     private static int status(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

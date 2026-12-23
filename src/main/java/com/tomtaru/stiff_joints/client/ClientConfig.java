@@ -1,4 +1,4 @@
-package com.tomtaru.stiff_joints;
+package com.tomtaru.stiff_joints.client;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -18,5 +18,5 @@ public class ClientConfig {
             .comment("Very slow, gentle pulsing of the vignette. Turn off for a perfectly steady one.")
             .define("flare_vignette_pulse", true);
 
-    static final ModConfigSpec SPEC = BUILDER.build();
+    public static final ModConfigSpec SPEC = BUILDER.build();
 }

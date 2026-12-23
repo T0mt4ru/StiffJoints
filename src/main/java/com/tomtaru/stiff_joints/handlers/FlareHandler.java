@@ -1,5 +1,6 @@
-package com.tomtaru.stiff_joints;
+package com.tomtaru.stiff_joints.handlers;
 
+import com.tomtaru.stiff_joints.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -67,16 +68,20 @@ public class FlareHandler {
 
         syncDamping(player, data, now);
         deliverRelief(data, now);
-        buildPressure(player, data, now);
 
-        if ((now + player.getId()) % ROLL_INTERVAL == 0
-                && !data.isFlaring(now) && !data.isOnCooldown(now)) {
-            if (player.getRandom().nextDouble() < flareChance(data, now)) {
-                startFlare(player, data, now);
+        // Creative mode pauses the condition: no buildup, no flare rolls, no stiffness. State and timers are kept.
+        if (!player.isCreative()) {
+            buildPressure(player, data, now);
+
+            if ((now + player.getId()) % ROLL_INTERVAL == 0
+                    && !data.isFlaring(now) && !data.isOnCooldown(now)) {
+                if (player.getRandom().nextDouble() < flareChance(data, now)) {
+                    startFlare(player, data, now);
+                }
             }
-        }
 
-        applyPhaseEffects(player, data, now);
+            applyPhaseEffects(player, data, now);
+        }
         FlareSync.send(player, data, now);
     }
 
@@ -110,6 +115,7 @@ public class FlareHandler {
 
     /** One-off gains (blocks, jumps) get the same modifiers as the per-second gain: warm biome, damping, config. */
     private static void addEventPressure(ServerPlayer player, FlareData data, double amount) {
+        if (player.isCreative()) return; // creative mode: no pressure from blocks or jumps
         long now = player.level().getGameTime();
         Biome biome = player.level().getBiome(player.blockPosition()).value();
         double damped = gainFactor(data, now);

@@ -1,5 +1,6 @@
-package com.tomtaru.stiff_joints;
+package com.tomtaru.stiff_joints.client;
 
+import com.tomtaru.stiff_joints.TmtSJMain;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;

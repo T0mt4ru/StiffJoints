@@ -1,5 +1,8 @@
-package com.tomtaru.stiff_joints;
+package com.tomtaru.stiff_joints.handlers;
 
+import com.tomtaru.stiff_joints.Config;
+import com.tomtaru.stiff_joints.ModEffects;
+import com.tomtaru.stiff_joints.TmtSJMain;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;

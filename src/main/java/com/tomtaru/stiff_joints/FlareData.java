@@ -22,7 +22,8 @@ public class FlareData {
             Codec.DOUBLE.optionalFieldOf("pending_relief", 0.0).forGetter(d -> d.pendingRelief),
             Codec.DOUBLE.optionalFieldOf("window_relief", 0.0).forGetter(d -> d.windowRelief),
             Codec.DOUBLE.optionalFieldOf("window_flare_cut", 0.0).forGetter(d -> d.windowFlareCut),
-            Codec.LONG.optionalFieldOf("window_total_ticks", 0L).forGetter(d -> d.windowTotalTicks)
+            Codec.LONG.optionalFieldOf("window_total_ticks", 0L).forGetter(d -> d.windowTotalTicks),
+            Codec.LONG.optionalFieldOf("logout_time", -1L).forGetter(d -> d.logoutTime)
     ).apply(i, FlareData::new));
 
     private double pressure;
@@ -37,15 +38,19 @@ public class FlareData {
     private double windowFlareCut; // largest flare shortening applied in the current window
     private long windowTotalTicks; // length of the window as of the latest dose, the wear-off fade is measured against it
 
+    // Game time of the last clean logout, -1 when online. Used to freeze the timers while offline.
+    private long logoutTime = -1L;
+
     // Not saved: the last time any relief effect was applied, to tell a lingering cloud from a new dose.
     private long lastApplicationTick = -1000L;
 
     public FlareData() {
-        this(0.0, 0L, 0L, 0L, 0L, 0.0, 0.0, 0.0, 0L);
+        this(0.0, 0L, 0L, 0L, 0L, 0.0, 0.0, 0.0, 0L, -1L);
     }
 
     public FlareData(double pressure, long lastDoseTime, long dampingUntil, long flareUntil, long cooldownUntil,
-                     double pendingRelief, double windowRelief, double windowFlareCut, long windowTotalTicks) {
+                     double pendingRelief, double windowRelief, double windowFlareCut, long windowTotalTicks,
+                     long logoutTime) {
         this.pressure = clamp(pressure);
         this.lastDoseTime = lastDoseTime;
         this.dampingUntil = dampingUntil;
@@ -55,6 +60,7 @@ public class FlareData {
         this.windowRelief = Math.max(0.0, windowRelief);
         this.windowFlareCut = Math.max(0.0, windowFlareCut);
         this.windowTotalTicks = Math.max(0L, windowTotalTicks);
+        this.logoutTime = logoutTime;
     }
 
     private static double clamp(double v) {
@@ -118,6 +124,20 @@ public class FlareData {
         this.windowRelief = 0.0;
         this.windowFlareCut = 0.0;
         this.windowTotalTicks = 0L;
+    }
+
+    public long getLogoutTime() { return logoutTime; }
+    public void setLogoutTime(long t) { this.logoutTime = t; }
+
+    /**
+     * Moves every running timer forward, as if the player had never been away. A timer that had already
+     * run out stays run out, one that was still running keeps exactly its remaining time.
+     */
+    public void shiftTimers(long ticks) {
+        if (lastDoseTime > 0L) lastDoseTime += ticks;
+        if (dampingUntil > 0L) dampingUntil += ticks;
+        if (flareUntil > 0L) flareUntil += ticks;
+        if (cooldownUntil > 0L) cooldownUntil += ticks;
     }
 
     public long getLastApplicationTick() { return lastApplicationTick; }

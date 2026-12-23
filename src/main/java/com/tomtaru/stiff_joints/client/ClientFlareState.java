@@ -1,5 +1,6 @@
-package com.tomtaru.stiff_joints;
+package com.tomtaru.stiff_joints.client;
 
+import com.tomtaru.stiff_joints.FlareSyncPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**

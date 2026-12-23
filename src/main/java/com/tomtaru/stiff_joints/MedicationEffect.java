@@ -7,7 +7,9 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.neoforge.common.EffectCure;
 
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -42,6 +44,12 @@ public class MedicationEffect extends MobEffect {
         this.sideEffectFactor = sideEffectFactor;
         this.potentSideEffectAmplifier = potentSideEffectAmplifier;
         this.potentSideEffectFactor = potentSideEffectFactor;
+    }
+
+    /** No cures: milk (and a totem) do not remove the medication. It runs for as long as the window lasts. */
+    @Override
+    public void fillEffectCures(Set<EffectCure> cures, MobEffectInstance effectInstance) {
+        // intentionally empty
     }
 
     private MobEffectInstance findActive(LivingEntity entity) {

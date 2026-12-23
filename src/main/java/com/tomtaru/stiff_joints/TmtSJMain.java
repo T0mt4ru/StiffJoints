@@ -1,5 +1,6 @@
 package com.tomtaru.stiff_joints;
 
+import com.tomtaru.stiff_joints.client.ClientConfig;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;

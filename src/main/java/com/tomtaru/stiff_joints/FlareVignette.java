@@ -1,6 +1,8 @@
 package com.tomtaru.stiff_joints;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.tomtaru.stiff_joints.client.ClientConfig;
+import com.tomtaru.stiff_joints.client.ClientFlareState;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;

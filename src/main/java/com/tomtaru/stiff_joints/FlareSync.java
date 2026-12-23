@@ -1,5 +1,6 @@
 package com.tomtaru.stiff_joints;
 
+import com.tomtaru.stiff_joints.handlers.FlareHandler;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 

@@ -95,5 +95,10 @@ public class Config {
                     + "0.2 = +20% at level I, +40% at level II. Does not apply to the void or /kill.")
             .defineInRange("fragility_per_level", 0.20, 0.0, 1.0);
 
+    public static final ModConfigSpec.BooleanValue DEATH_WIPES_DOSE = BUILDER
+            .comment("Dying removes your active medication (relief window and its side effect), like any potion "
+                    + "effect in vanilla. Turn off to keep your dose through death.")
+            .define("death_wipes_dose", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }
